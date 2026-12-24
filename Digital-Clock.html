@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Clock Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0a0a0a;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+        }
+
+        .clock-container {
+            background: linear-gradient(145deg, #0d0d0d, #1a1a1a);
+            padding: 50px 70px;
+            border-radius: 30px;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 0, 0.1),
+                inset 0 0 30px rgba(0, 255, 0, 0.05),
+                0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(0, 255, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clock-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                rgba(0, 255, 0, 0.03) 60deg,
+                transparent 120deg,
+                rgba(0, 255, 0, 0.03) 180deg,
+                transparent 240deg,
+                rgba(0, 255, 0, 0.03) 300deg,
+                transparent 360deg
+            );
+            animation: rotateGlow 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #clock {
+            color: #00ff00;
+            font-size: clamp(48px, 8vw, 120px);
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            text-shadow: 
+                0 0 10px rgba(0, 255, 0, 0.5),
+                0 0 20px rgba(0, 255, 0, 0.3),
+                0 0 40px rgba(0, 255, 0, 0.1);
+            letter-spacing: 8px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .clock-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 255, 0, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+
+        .date-display {
+            color: rgba(0, 255, 0, 0.7);
+            font-size: clamp(14px, 1.5vw, 20px);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+
+        .timezone-display {
+            color: rgba(0, 255, 0, 0.5);
+            font-size: clamp(12px, 1.2vw, 16px);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .controls button {
+            background: rgba(0, 255, 0, 0.05);
+            color: #00ff00;
+            border: 1px solid rgba(0, 255, 0, 0.2);
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            min-width: 80px;
+        }
+
+        .controls button:hover {
+            background: rgba(0, 255, 0, 0.15);
+            border-color: #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .controls button.active {
+            background: rgba(0, 255, 0, 0.2);
+            border-color: #00ff00;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.15);
+        }
+
+        .indicator {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+            animation: pulse 1.5s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+
+        .seconds-pulse {
+            display: inline-block;
+            animation: pulseOpacity 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseOpacity {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @media (max-width: 600px) {
+            .clock-container {
+                padding: 30px 20px;
+                border-radius: 20px;
+            }
+            #clock {
+                letter-spacing: 4px;
+            }
+            .clock-info {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+            .controls {
+                gap: 10px;
+            }
+            .controls button {
+                padding: 6px 14px;
+                font-size: 12px;
+                min-width: 60px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .clock-container {
+                padding: 20px 15px;
+            }
+            #clock {
+                letter-spacing: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+        <div id="clock">00:00:00</div>
+        
+        <div class="clock-info">
+            <div class="date-display" id="dateDisplay">${formatDate(new Date())}</div>
+            <div class="timezone-display" id="timezoneDisplay">${getTimezone()}</div>
+        </div>
+
+        <div class="controls">
+            <button id="btnFormat12" onclick="toggleFormat()">12H</button>
+            <button id="btnFormat24" class="active" onclick="toggleFormat()">24H</button>
+            <button id="btnToggleSeconds" onclick="toggleSeconds()">⏱️</button>
+            <button id="btnReset" onclick="resetClock()">⟳</button>
+        </div>
+
+        <div class="indicator"></div>
+    </div>
+
+    <script>
+        let is24Hour = true;
+        let showSeconds = true;
+        let clockInterval;
+
+        const days = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+        const months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+
+        function getTimezone() {
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const shortTz = tz.split('/').pop().replace('_', ' ');
+            return `⏰ ${shortTz}`;
+        }
+
+        function formatDate(date) {
+            const day = days[date.getDay()];
+            const dayNum = String(date.getDate()).padStart(2, '0');
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            return `${day} ${dayNum} ${month} ${year}`;
+        }
+
+        function showTime() {
+            const date = new Date();
+            let h = date.getHours();
+            let m = String(date.getMinutes()).padStart(2, '0');
+            let s = String(date.getSeconds()).padStart(2, '0');
+            let period = '';
+            
+            if (!is24Hour) {
+                period = h >= 12 ? 'PM' : 'AM';
+                h = h % 12;
+                h = h ? h : 12;
+            }
+            
+            let hStr = String(h).padStart(2, '0');
+            
+            let timeString = hStr + ':' + m;
+            if (showSeconds) {
+                timeString += ':<span class="seconds-pulse">' + s + '</span>';
+            }
+            if (!is24Hour) {
+                timeString += ' ' + period;
+            }
+            
+            document.getElementById('clock').innerHTML = timeString;
+            document.getElementById('dateDisplay').textContent = formatDate(date);
+        }
+
+        function toggleFormat() {
+            is24Hour = !is24Hour;
+            document.getElementById('btnFormat12').classList.toggle('active');
+            document.getElementById('btnFormat24').classList.toggle('active');
+            showTime();
+        }
+
+        function toggleSeconds() {
+            showSeconds = !showSeconds;
+            document.getElementById('btnToggleSeconds').classList.toggle('active');
+            showTime();
+        }
+
+        function resetClock() {
+            document.getElementById('clock').style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                document.getElementById('clock').style.transform = 'scale(1)';
+            }, 200);
+            showTime();
+        }
+
+        // Initialize interval
+        clockInterval = setInterval(showTime, 1000);
+        showTime();
+
+        // Update timezone every minute
+        setInterval(() => {
+            document.getElementById('timezoneDisplay').textContent = getTimezone();
+        }, 60000);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '1') toggleFormat();
+            if (e.key === '2') toggleSeconds();
+            if (e.key === 'r' || e.key === 'R') resetClock();
+        });
+
+        console.log('🎯 Digital Clock Pro');
+        console.log('⌨️  Shortcuts: [1] Toggle 12/24h  [2] Toggle Seconds  [R] Reset');
+    </script>
+
+</body>
+</html>
